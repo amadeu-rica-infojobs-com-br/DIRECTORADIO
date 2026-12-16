@@ -33,7 +33,7 @@
 |---|---|---|
 | Web | Vercel, proyecto `directoradio`, `fra1` | Cada fusión en `main` se publica sola. `www` → 308 → apex. |
 | Proxy de audio | Fly, app `directoradio-audio`, región `fra` (`mad` está retirada) | `https://audio.directoradio.com`. Se despliega desde GitHub Actions. |
-| Tarea diaria | Máquina Fly `daily-job` (`8d99350be19498`), `--schedule daily` | Va **anclada a una imagen**: tras cada deploy, `fly machine update 8d99350be19498 --image <nueva> -a directoradio-audio`. |
+| Tarea semanal | Máquina Fly `daily-job` (`8d99350be19498`), `--schedule daily` | Se despierta cada día, pero solo trabaja los lunes (hora de Madrid); el resto de días registra `weekly_job_skipped` y sale. Para lanzarla otro día: `node dist/daily.mjs --force`. Va **anclada a una imagen**: tras cada deploy, `fly machine update 8d99350be19498 --image <nueva> -a directoradio-audio`. |
 | Base de datos | Neon, Frankfurt, Postgres 17 | `statement_timeout = 5s` en el rol; las tareas lo anulan. |
 | DNS | Cloudflare, **todo en «DNS only» (nube gris)** | Con la nube naranja, Vercel recibe la IP de Cloudflare (rompe el límite por IP) y Fly no puede emitir el certificado (525). |
 

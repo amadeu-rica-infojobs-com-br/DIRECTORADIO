@@ -30,8 +30,9 @@ describe('legal pages', () => {
     // Hash con sal de la IP: seudonimizada, no «irreversible».
     expect(text).toContain('seudonimizada')
     expect(text).not.toContain('irreversible')
-    // Los plazos se aplican en la limpieza diaria.
-    expect(text).toContain('limpieza diaria')
+    // Los plazos se aplican en la limpieza semanal de los lunes.
+    expect(text).toContain('limpieza semanal')
+    expect(text).toContain('hasta una semana más')
     // Brevo guarda sus propios registros de envío.
     expect(text).toMatch(/Brevo conserva/)
     // No se afirma un plazo de Google Analytics que el código no controla.

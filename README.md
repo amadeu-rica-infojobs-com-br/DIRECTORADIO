@@ -37,7 +37,7 @@ Decisión de diseño: por ahora el proyecto **no usa servicios de IA**. El busca
 - **Analítica con consentimiento:** Google Tag Manager con Consent Mode v2. Las cookies de analítica solo se activan si el usuario las acepta, y puede cambiar su elección desde el pie de página.
 - **Textos legales:** aviso legal, política de privacidad y política de cookies. La web no compila con las valoraciones activadas si faltan los datos del titular.
 - **Marca:** logo, favicon, icono para iOS e imagen para redes sociales, generados desde un único diseño (`npm run icons`).
-- **Tareas automáticas diarias:** sincronización del catálogo, comprobación de streams y limpieza de datos caducados.
+- **Tarea automática semanal (los lunes):** sincronización del catálogo, comprobación de streams y limpieza de datos caducados.
 
 ## 3. Stack tecnológico
 
@@ -146,7 +146,7 @@ En Windows:
 |---|---|
 | `npm run build` / `npm start` | Compilar y servir la web en modo producción |
 | `npm run build:services` | Empaquetar el proxy y las tareas para Fly (`dist/`) |
-| `npm run job:daily` | Ejecutar la tarea diaria completa (sincronización, salud y limpieza) |
+| `npm run job:daily -- --force` | Ejecutar la tarea semanal completa (sincronización, salud y limpieza). Sin `--force`, solo trabaja los lunes |
 | `npm run db:generate` | Generar una migración nueva a partir de `src/db/schema.ts` |
 | `npm run icons` | Regenerar favicon, iconos e imagen para redes sociales |
 | `npm run ratings:forget -- persona@example.com` | Borrar todos los datos de un email (derecho de supresión) |
@@ -249,7 +249,7 @@ Los secretos viven en `.env.production.local` (ignorado por git) y en los panele
    fly machine run <imagen> node dist/health.mjs --rm --restart no --region fra --vm-memory 1024 -a directoradio-audio
    ```
    Si `failed / checked > 0.3`, para y analiza antes de seguir.
-7. **Tarea diaria** (sincronización, salud y limpieza de valoraciones caducadas):
+7. **Tarea semanal** (sincronización, salud y limpieza de datos caducados). Fly no permite fijar el día de la semana, así que la máquina se despierta cada día y la tarea sale sin hacer nada si no es lunes (hora de Madrid):
    ```bash
    fly machine run <imagen> node dist/daily.mjs --schedule daily --restart no --region fra --vm-memory 1024 -a directoradio-audio
    ```
