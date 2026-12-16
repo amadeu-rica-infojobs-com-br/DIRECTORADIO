@@ -58,7 +58,7 @@ export default function PrivacidadPage() {
       <p>No publicamos tu email, no lo usamos para enviarte publicidad ni lo cedemos a terceros.</p>
 
       <h2 className={H2}>Cuánto tiempo los conservamos</h2>
-      <p>Los plazos se aplican en la limpieza diaria automática, así que un dato puede durar hasta un día más.</p>
+      <p>Los plazos se aplican en la limpieza semanal automática, que se hace los lunes, así que un dato puede durar hasta una semana más.</p>
       <ul className="list-disc pl-6">
         <li>Valoraciones sin confirmar: 7 días.</li>
         <li>Registro de intentos de valoración (email e IP seudonimizada): 48 horas.</li>

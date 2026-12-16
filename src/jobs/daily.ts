@@ -7,6 +7,7 @@ import { pruneOldPlays } from '@/catalog/plays'
 import { pruneRatings } from '@/ratings/maintenance'
 import { runHealthCheck } from '@/catalog/health'
 import { runPhases, exitCodeFor } from '@/jobs/run-phases'
+import { shouldRunToday } from '@/jobs/weekly-gate'
 
 config({ path: '.env.local', quiet: true })
 
@@ -19,7 +20,11 @@ const errorMessage = (err: unknown): string => {
 }
 
 async function main(): Promise<number> {
-  // Direct connection, no statement timeout: the daily work is long by nature.
+  if (!shouldRunToday(new Date(), process.argv.slice(2))) {
+    log({ event: 'weekly_job_skipped', reason: 'not_monday' })
+    return 0
+  }
+  // Direct connection, no statement timeout: this work is long by nature.
   const db = getDb(process.env.DATABASE_URL_DIRECT ?? process.env.DATABASE_URL, { statementTimeoutMs: 0 })
   try {
     const outcome = await runPhases(

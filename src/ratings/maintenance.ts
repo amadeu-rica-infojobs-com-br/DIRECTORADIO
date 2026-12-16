@@ -7,7 +7,7 @@ import { normalizeEmail } from './email'
 const HOUR = 3600_000
 const DAY = 24 * HOUR
 
-/** Fase ratings-prune de la tarea diaria (spec plan 4 §5.7). */
+/** Fase ratings-prune de la tarea semanal (los lunes) (spec plan 4 §5.7). */
 export async function pruneRatings(
   db: Db,
   now: Date = new Date(),
