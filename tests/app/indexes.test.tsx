@@ -9,10 +9,15 @@ vi.mock('@/catalog/listings-cached', () => ({
   }),
 }))
 
-import GenresIndex from '@/app/generos/page'
-import CountriesIndex from '@/app/paises/page'
+import GenresIndex, { metadata as genresMetadata } from '@/app/generos/page'
+import CountriesIndex, { metadata as countriesMetadata } from '@/app/paises/page'
 
 describe('index pages', () => {
+  it('titles carry the site suffix', () => {
+    expect(genresMetadata.title).toBe('Géneros de radio · DirectoRadio')
+    expect(countriesMetadata.title).toBe('Radios por país · DirectoRadio')
+  })
+
   it('lists the 13 genres with their count and link', async () => {
     render(await GenresIndex())
     const items = screen.getAllByRole('listitem')

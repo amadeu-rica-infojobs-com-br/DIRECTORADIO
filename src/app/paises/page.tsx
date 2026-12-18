@@ -5,10 +5,10 @@ import { getCachedListingCounts } from '@/catalog/listings-cached'
 import { t } from '@/i18n'
 import { countryName } from '@/lib/country'
 
-export const revalidate = 300
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: t('indexes.countriesTitle'),
+  title: t('indexes.metaTitle', { title: t('indexes.countriesTitle') }),
   description: t('indexes.countriesMeta'),
   alternates: { canonical: '/paises' },
 }

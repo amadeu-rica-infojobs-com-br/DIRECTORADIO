@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getCachedFilterOptions } from '@/catalog/filter-options-cached'
-import { listingHref, listingPath, listingSentence, listingTitle } from '@/catalog/listing-pages'
+import { listingHref, listingPath, listingSentence, listingTitle, otherCountriesTitle } from '@/catalog/listing-pages'
 import { relatedCountriesForGenre, relatedGenresForCountry } from '@/catalog/listings'
 import { getCachedListingCounts } from '@/catalog/listings-cached'
 import { rankStations } from '@/catalog/search'
@@ -79,7 +79,7 @@ export async function ListingPage({
       )}
       {genre && (
         <>
-          <LinkBlock title={t('listing.otherCountries', { genre: genreLabel(genre) })} links={countryLinks} />
+          <LinkBlock title={otherCountriesTitle(genre, country)} links={countryLinks} />
           {countryLinks.length > 0 && (
             <p className="mt-3">
               <Link href="/paises" className="text-sm underline">

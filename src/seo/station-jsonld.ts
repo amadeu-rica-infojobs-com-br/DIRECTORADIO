@@ -3,6 +3,8 @@ import { t } from '@/i18n'
 import { countryName, countrySlug } from '@/lib/country'
 import { genreLabel } from '@/lib/genres'
 import { toSafeLogoUrl } from '@/lib/logo'
+import { isHttpUrl } from '@/lib/url'
+import { genrePhrase } from '@/catalog/listing-pages'
 
 export function stationJsonLd(s: StationDetailData, url: string): Record<string, unknown> {
   const logo = toSafeLogoUrl(s.logoUrl)
@@ -12,7 +14,7 @@ export function stationJsonLd(s: StationDetailData, url: string): Record<string,
     name: s.name,
     url,
     ...(logo && { logo, image: logo }),
-    ...(s.homepageUrl && { sameAs: [s.homepageUrl] }),
+    ...(isHttpUrl(s.homepageUrl) && { sameAs: [s.homepageUrl] }),
     ...(countrySlug(s.countryCode) && { address: { '@type': 'PostalAddress', addressCountry: s.countryCode!.toUpperCase() } }),
     ...(s.languageCodes.length > 0 && { knowsLanguage: s.languageCodes }),
     keywords: genreLabel(s.genre),
@@ -36,6 +38,6 @@ export function jsonLdScript(data: object): string {
 export function stationMetaDescription(s: StationDetailData): string {
   if (s.description) return s.description
   const country = countryName(s.countryCode)
-  const params = { name: s.name, genre: genreLabel(s.genre), country }
+  const params = { name: s.name, genre: genrePhrase(s.genre, 1), country }
   return country ? t('station.metaDescription', params) : t('station.metaDescriptionNoCountry', params)
 }

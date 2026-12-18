@@ -47,6 +47,12 @@ describe('stationJsonLd', () => {
     })
   })
 
+  it('omits sameAs for a homepage that is not an http(s) URL', () => {
+    for (const homepageUrl of ['no es una url', 'javascript:alert(1)', 'ftp://x.example']) {
+      expect(stationJsonLd({ ...BASE, homepageUrl }, URL_)).not.toHaveProperty('sameAs')
+    }
+  })
+
   it('omits optional fields', () => {
     const ld = stationJsonLd(
       { ...BASE, logoUrl: 'ftp://x', homepageUrl: null, countryCode: null, ratingCount: 0, languageCodes: [] },
@@ -81,9 +87,15 @@ describe('stationMetaDescription', () => {
     expect(stationMetaDescription({ ...BASE, description: 'Hola' })).toBe('Hola')
   })
   it('falls back to a generated sentence', () => {
-    expect(stationMetaDescription(BASE)).toBe('Escucha Radio A en directo: radio Rock de España')
+    expect(stationMetaDescription(BASE)).toBe('Escucha Radio A en directo: radio de rock de España')
+    expect(stationMetaDescription({ ...BASE, genre: 'noticias' })).toBe(
+      'Escucha Radio A en directo: radio de noticias de España',
+    )
+    expect(stationMetaDescription({ ...BASE, genre: 'religiosa' })).toBe(
+      'Escucha Radio A en directo: radio religiosa de España',
+    )
   })
   it('drops the country when missing', () => {
-    expect(stationMetaDescription({ ...BASE, countryCode: null })).toBe('Escucha Radio A en directo: radio Rock')
+    expect(stationMetaDescription({ ...BASE, countryCode: null })).toBe('Escucha Radio A en directo: radio de rock')
   })
 })

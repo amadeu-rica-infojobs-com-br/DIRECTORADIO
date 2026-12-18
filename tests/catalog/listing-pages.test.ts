@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { listingHref, listingPath, listingSentence, listingTitle, parseListingPage } from '@/catalog/listing-pages'
+import { listingHref, listingPath, listingSentence, listingTitle, otherCountriesTitle, parseListingPage } from '@/catalog/listing-pages'
 
 describe('parseListingPage', () => {
   it('falls back to 1 for invalid values', () => {
@@ -41,5 +41,23 @@ describe('listing texts', () => {
       '8 emisoras de jazz para escuchar en directo, gratis y sin descargas.',
     )
     expect(listingSentence(8, 'PT')).toBe('8 emisoras de Portugal para escuchar en directo, gratis y sin descargas.')
+  })
+  it('agrees the genre adjective with a count of 1', () => {
+    expect(listingSentence(1, 'AD', 'religiosa')).toBe(
+      '1 emisora religiosa de Andorra para escuchar en directo, gratis y sin descargas.',
+    )
+    expect(listingSentence(1, undefined, 'generalista')).toBe(
+      '1 emisora generalista para escuchar en directo, gratis y sin descargas.',
+    )
+    expect(listingSentence(1, 'ES', 'variada')).toBe(
+      '1 emisora variada de España para escuchar en directo, gratis y sin descargas.',
+    )
+    expect(listingSentence(3, 'AD', 'religiosa')).toBe(
+      '3 emisoras religiosas de Andorra para escuchar en directo, gratis y sin descargas.',
+    )
+  })
+  it('titles the "other countries" block', () => {
+    expect(otherCountriesTitle('rock', undefined)).toBe('Rock por países')
+    expect(otherCountriesTitle('rock', 'ES')).toBe('Rock en otros países')
   })
 })

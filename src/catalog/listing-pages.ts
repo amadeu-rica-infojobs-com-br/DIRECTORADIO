@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import { t, tn } from '@/i18n'
+import { messages, t, tn, type MessageKey } from '@/i18n'
 import { countryName, countrySlug } from '@/lib/country'
-import { GENRES, type Genre } from '@/lib/genres'
+import { GENRES, genreLabel, type Genre } from '@/lib/genres'
 import {
   isComboListingIndexable,
   isCountryListingIndexable,
@@ -43,9 +43,23 @@ export function listingTitle(country?: string, genre?: Genre): string {
   return country ? t('listing.inCountry', { title: head, country: name }) : head
 }
 
+/** Frase de género en minúsculas ('de rock', 'religiosa'); en singular usa la forma propia si existe. */
+export function genrePhrase(genre: Genre, count: number): string {
+  if (count === 1) {
+    const oneKey = `listing.ofOne.${genre}`
+    if (oneKey in messages) return t(oneKey as MessageKey)
+  }
+  return t(`listing.of.${genre}` as const)
+}
+
+/** Título del bloque de enlaces a otros países; sin país actual no dice «otros». */
+export function otherCountriesTitle(genre: Genre, country?: string): string {
+  return t(country ? 'listing.otherCountries' : 'listing.countriesOfGenre', { genre: genreLabel(genre) })
+}
+
 export function listingSentence(count: number, country?: string, genre?: Genre): string {
   const parts: string[] = []
-  if (genre) parts.push(t(`listing.of.${genre}` as const))
+  if (genre) parts.push(genrePhrase(genre, count))
   if (country) parts.push(t('listing.ofCountry', { country: countryName(country) }))
   return tn('listing.sentence', count, { what: parts.join(' ') })
 }

@@ -8,7 +8,7 @@
 - **Plan 5, rama `plan-5-seo`** (esta rama): páginas de género y país (`/genero/…`, `/pais/…`, `/pais/…/…`), índices `/generos` y `/paises`, sitemap (`/sitemap.xml`), `robots.txt` y fichas con datos estructurados `RadioStation`, Open Graph e indexación selectiva ([diseño](specs/2026-12-18-plan-5-seo-design.md), [plan](plans/2026-12-18-plan-5-seo.md)). Sin migraciones: todo se calcula al vuelo, con recuentos y sitemap en caché de 5 horas.
 - **Umbral de indexación medido, no provisional:** `INDEX_MIN_POPULARITY = 50` (`src/catalog/constants.ts`) se fijó con datos reales de Neon en la Task 1.
 - **Medición en Neon (Task 7, `EXPLAIN ANALYZE`, conexión directa):** recuentos por país y género ~29 ms, fichas indexables para el sitemap ~17 ms, `rankStations` con `{ country: 'ES', genre: 'rock' }` ~39 ms (objetivo: 300 ms; el `statement_timeout` es de 5 s).
-- **Nota de build:** `/generos` y `/paises` se prerrenderizan en el build y leen la base de datos. Si Neon está caído durante `next build`, el despliegue falla. Después, las páginas se regeneran cada 5 minutos (`revalidate = 300`) y los recuentos que leen se refrescan cada 5 horas.
+- **Nota de build:** `/generos` y `/paises` se renderizan en cada petición (`dynamic = 'force-dynamic'`), así que `next build` ya no lee la base de datos para ellas y una caída de Neon durante el build no rompe el despliegue. Los recuentos que muestran siguen viniendo de la caché de 5 horas.
 - **Tras fusionar el plan 5:**
   1. Comprobar `https://directoradio.com/sitemap.xml` y `robots.txt` en producción.
   2. Enviar el sitemap en Google Search Console.

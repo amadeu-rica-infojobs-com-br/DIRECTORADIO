@@ -10,18 +10,9 @@ import { listingPath } from '@/catalog/listing-pages'
 import { countryName, countrySlug, flagEmoji } from '@/lib/country'
 import { genreLabel } from '@/lib/genres'
 import { languageName } from '@/lib/language'
+import { isHttpUrl } from '@/lib/url'
 import { SITE_URL } from '@/seo/site'
 import { jsonLdScript, stationJsonLd } from '@/seo/station-jsonld'
-
-function isHttpUrl(url: string | null): url is string {
-  if (!url) return false
-  try {
-    const { protocol } = new URL(url)
-    return protocol === 'http:' || protocol === 'https:'
-  } catch {
-    return false
-  }
-}
 
 export function StationDetail({
   station,

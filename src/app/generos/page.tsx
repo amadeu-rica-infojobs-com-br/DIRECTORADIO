@@ -5,10 +5,10 @@ import { getCachedListingCounts } from '@/catalog/listings-cached'
 import { t } from '@/i18n'
 import { GENRES, genreLabel } from '@/lib/genres'
 
-export const revalidate = 300
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: t('indexes.genresTitle'),
+  title: t('indexes.metaTitle', { title: t('indexes.genresTitle') }),
   description: t('indexes.genresMeta'),
   alternates: { canonical: '/generos' },
 }
