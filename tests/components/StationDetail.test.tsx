@@ -92,6 +92,13 @@ describe('StationDetail SEO links', () => {
     expect(document.querySelector('a[href^="/pais/"]')).toBeNull()
   })
 
+  it('has no country link nor address for an unnamed code', () => {
+    const { container } = renderDetail({ ...BASE, countryCode: 'ZZ' })
+    expect(document.querySelector('a[href^="/pais/"]')).toBeNull()
+    const script = container.querySelector('script[type="application/ld+json"]')
+    expect(JSON.parse(script!.textContent!)).not.toHaveProperty('address')
+  })
+
   it('embeds the JSON-LD script', () => {
     const { container } = renderDetail(BASE)
     const script = container.querySelector('script[type="application/ld+json"]')

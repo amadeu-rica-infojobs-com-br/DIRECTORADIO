@@ -1,6 +1,6 @@
 import type { StationDetailData } from '@/catalog/queries'
 import { t } from '@/i18n'
-import { countryName } from '@/lib/country'
+import { countryName, countrySlug } from '@/lib/country'
 import { genreLabel } from '@/lib/genres'
 import { toSafeLogoUrl } from '@/lib/logo'
 
@@ -13,7 +13,7 @@ export function stationJsonLd(s: StationDetailData, url: string): Record<string,
     url,
     ...(logo && { logo, image: logo }),
     ...(s.homepageUrl && { sameAs: [s.homepageUrl] }),
-    ...(s.countryCode && { address: { '@type': 'PostalAddress', addressCountry: s.countryCode } }),
+    ...(countrySlug(s.countryCode) && { address: { '@type': 'PostalAddress', addressCountry: s.countryCode!.toUpperCase() } }),
     ...(s.languageCodes.length > 0 && { knowsLanguage: s.languageCodes }),
     keywords: genreLabel(s.genre),
     ...(s.ratingCount > 0 && {

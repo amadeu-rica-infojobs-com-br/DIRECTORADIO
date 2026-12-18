@@ -61,6 +61,12 @@ describe('stationJsonLd', () => {
   })
 })
 
+describe('stationJsonLd unnamed country', () => {
+  it('omits address for a code without country name', () => {
+    expect(stationJsonLd({ ...BASE, countryCode: 'ZZ' }, URL_)).not.toHaveProperty('address')
+  })
+})
+
 describe('jsonLdScript', () => {
   it('escapes < so the tag cannot be closed', () => {
     const out = jsonLdScript({ name: '</script><b>' })
