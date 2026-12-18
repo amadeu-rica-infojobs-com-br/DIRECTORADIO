@@ -31,11 +31,12 @@ test('station page links to its listings and has RadioStation JSON-LD', async ({
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0)
 })
 
-// KNOWN GAP (Task 5 review): the ficha's openGraph replaces the root file-convention image, so a station
-// without logo has no og:image. Fix in app code (add the default image to the ficha's openGraph), then drop fixme.
-test.fixme('station without logo still has an og:image', async ({ page }) => {
+test('station without logo still has an og:image', async ({ page, request }) => {
   await page.goto('/emisora/cadena-ser')
-  await expect(page.locator('meta[property="og:image"]')).not.toHaveCount(0)
+  const og = page.locator('meta[property="og:image"]')
+  await expect(og).toHaveCount(1)
+  const res = await request.get(new URL((await og.getAttribute('content'))!).pathname)
+  expect(res.status()).toBe(200)
 })
 
 test('foreign station without logo is noindex, follow', async ({ page }) => {

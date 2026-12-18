@@ -45,9 +45,9 @@ describe('station metadata', () => {
     station = { ...BASE, indexable: false }
     expect((await meta()).robots).toEqual({ index: false, follow: true })
   })
-  it('has no own og image without a safe logo', async () => {
+  it('falls back to the site default og image without a safe logo', async () => {
     station = { ...BASE, logoUrl: null }
     const m = await meta()
-    expect(m.openGraph?.images).toBeUndefined()
+    expect(m.openGraph?.images).toEqual([expect.objectContaining({ url: '/opengraph-image.png' })])
   })
 })

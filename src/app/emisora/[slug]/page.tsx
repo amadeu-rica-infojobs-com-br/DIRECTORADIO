@@ -12,6 +12,10 @@ import { stationMetaDescription } from '@/seo/station-jsonld'
 
 export const revalidate = 300
 
+// Una `openGraph` propia sustituye la imagen por convención de archivo de la raíz: sin logo seguro se
+// referencia a mano la imagen por defecto del sitio (`src/app/opengraph-image.png`, servida en esta ruta).
+const DEFAULT_OG_IMAGE = { url: '/opengraph-image.png', alt: t('site.title') }
+
 const loadStation = cache((slug: string) => getStationBySlug(getDb(), slug))
 
 export async function generateMetadata({ params }: PageProps<'/emisora/[slug]'>): Promise<Metadata> {
@@ -32,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<'/emisora/[slug]'>)
       title,
       description,
       url: canonical,
-      ...(logo && { images: [logo] }),
+      images: logo ? [logo] : [DEFAULT_OG_IMAGE],
     },
   }
 }
