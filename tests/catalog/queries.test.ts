@@ -137,6 +137,18 @@ describe('catalog queries', () => {
     expect(detail!.languages).toEqual(['spanish'])
   })
 
+  it('computes indexable like isStationIndexable', async () => {
+    await ctx.db.insert(stations).values([
+      station('es', { countryCode: 'ES' }),
+      station('fr', { countryCode: 'FR' }),
+    ])
+    const es = await getStationBySlug(ctx.db, 'es')
+    const fr = await getStationBySlug(ctx.db, 'fr')
+    expect(es!.indexable).toBe(true)
+    expect(fr!.indexable).toBe(false)
+    expect(es!.updatedAt).toBeInstanceOf(Date)
+  })
+
   it('returns null for desactivada', async () => {
     await ctx.db.insert(stations).values(station('off', { status: 'desactivada' }))
     expect(await getStationBySlug(ctx.db, 'off')).toBeNull()

@@ -6,19 +6,13 @@ import { Stars } from '@/components/Stars'
 import { StationGrid } from '@/components/StationGrid'
 import { StationLogo } from '@/components/StationLogo'
 import { t, tn } from '@/i18n'
-import { countryName, flagEmoji } from '@/lib/country'
+import { listingPath } from '@/catalog/listing-pages'
+import { countryName, countrySlug, flagEmoji } from '@/lib/country'
 import { genreLabel } from '@/lib/genres'
 import { languageName } from '@/lib/language'
-
-function isHttpUrl(url: string | null): url is string {
-  if (!url) return false
-  try {
-    const { protocol } = new URL(url)
-    return protocol === 'http:' || protocol === 'https:'
-  } catch {
-    return false
-  }
-}
+import { isHttpUrl } from '@/lib/url'
+import { SITE_URL } from '@/seo/site'
+import { jsonLdScript, stationJsonLd } from '@/seo/station-jsonld'
 
 export function StationDetail({
   station,
@@ -37,6 +31,12 @@ export function StationDetail({
   const languageList = namedCodes.length > 0 ? namedCodes : station.languages
   return (
     <article className="flex flex-col gap-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript(stationJsonLd(station, `${SITE_URL}/emisora/${station.slug}`)),
+        }}
+      />
       <Link href="/" className="text-sm text-neutral-500 hover:underline">
         {t('station.back')}
       </Link>
@@ -48,10 +48,20 @@ export function StationDetail({
           <p className="text-sm text-neutral-500">
             {country && (
               <>
-                {flag} {country} ·{' '}
+                {flag}{' '}
+                {countrySlug(station.countryCode) ? (
+                  <Link href={listingPath(station.countryCode!)} className="hover:underline">
+                    {country}
+                  </Link>
+                ) : (
+                  country
+                )}{' '}
+                ·{' '}
               </>
             )}
-            {genreLabel(station.genre)}
+            <Link href={listingPath(undefined, station.genre)} className="hover:underline">
+              {genreLabel(station.genre)}
+            </Link>
           </p>
           {languageList.length > 0 && (
             <p className="text-sm text-neutral-500">
