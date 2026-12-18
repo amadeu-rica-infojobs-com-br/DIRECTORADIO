@@ -19,4 +19,10 @@ describe('SiteFooter', () => {
     expect(screen.getByRole('link', { name: 'Política de cookies' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Configurar cookies' })).not.toBeInTheDocument()
   })
+
+  it('links to the genre and country indexes', () => {
+    render(<SiteFooter showCookieSettings={false} />)
+    expect(screen.getByRole('link', { name: 'Géneros' })).toHaveAttribute('href', '/generos')
+    expect(screen.getByRole('link', { name: 'Países' })).toHaveAttribute('href', '/paises')
+  })
 })
