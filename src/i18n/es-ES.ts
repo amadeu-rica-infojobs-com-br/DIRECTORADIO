@@ -10,6 +10,8 @@ export const messages = {
   'station.pause': 'Pausar',
   'station.languages': 'Idiomas',
   'station.metaTitle': '{name} en directo · DirectoRadio',
+  'station.metaDescription': 'Escucha {name} en directo: radio {genre} de {country}',
+  'station.metaDescriptionNoCountry': 'Escucha {name} en directo: radio {genre}',
   'station.website': 'Web oficial',
   'station.ratingLabel': 'Valoración {avg} de 5',
   'station.ratings.one': '{avg} (1 valoración)',

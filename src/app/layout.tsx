@@ -7,6 +7,7 @@ import { CookieBanner } from '@/consent/CookieBanner'
 import { SiteFooter } from '@/components/SiteFooter'
 import { HeaderSearch, HeaderSearchFallback } from '@/components/search/HeaderSearch'
 import { t } from '@/i18n'
+import { SITE_URL } from '@/seo/site'
 import { MiniPlayer } from '@/player/MiniPlayer'
 import { PlayerProvider } from '@/player/PlayerProvider'
 import './globals.css'
@@ -14,7 +15,7 @@ import './globals.css'
 export const metadata: Metadata = {
   // Base de las URL absolutas (og:image, canónicas). Sin ella, Next.js usa localhost o una variable
   // implícita de Vercel que puede apuntar a *.vercel.app.
-  metadataBase: new URL('https://directoradio.com'),
+  metadataBase: new URL(SITE_URL),
   title: t('site.title'),
   description: t('site.description'),
 }

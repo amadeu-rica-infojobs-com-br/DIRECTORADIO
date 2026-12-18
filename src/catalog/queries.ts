@@ -3,6 +3,7 @@ import type { Db } from '@/db/client'
 import { stations, stationTags, tags } from '@/db/schema'
 import { HEALTH_HIDE_THRESHOLD } from '@/catalog/constants'
 import { rankStations, type StationCardData, type StationPage } from '@/catalog/search'
+import { isStationIndexable } from '@/catalog/indexable'
 
 export { HOME_PAGE_SIZE, OWN_RANKING_FULL_AT, RANKING_WINDOW_DAYS, type StationCardData } from '@/catalog/search'
 
@@ -16,6 +17,8 @@ export type StationDetailData = StationCardData & {
   tags: string[]
   playCount: number
   isHealthHidden: boolean
+  indexable: boolean
+  updatedAt: Date | null
 }
 
 /** Portada: ranking de popularidad de todas las emisoras visibles. */
@@ -55,5 +58,7 @@ export async function getStationBySlug(db: Db, slug: string): Promise<StationDet
     tags: tagRows.map((t) => t.name),
     playCount: row.playCount ?? 0,
     isHealthHidden: (row.healthConsecutiveFailures ?? 0) >= HEALTH_HIDE_THRESHOLD,
+    indexable: isStationIndexable(row),
+    updatedAt: row.updatedAt,
   }
 }

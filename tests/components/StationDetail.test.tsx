@@ -21,6 +21,8 @@ const BASE: StationDetailData = {
   tags: [],
   playCount: 0,
   isHealthHidden: false,
+  indexable: true,
+  updatedAt: null,
 }
 
 function renderDetail(station: StationDetailData, similar: StationCardData[] = [], ratingsEnabled = false) {
@@ -75,5 +77,25 @@ describe('StationDetail ratings block', () => {
   it('is shown when ratings are enabled', () => {
     renderDetail(BASE, [], true)
     expect(screen.getByRole('radiogroup', { name: 'Valora esta emisora' })).toBeInTheDocument()
+  })
+})
+
+describe('StationDetail SEO links', () => {
+  it('links country and genre to their listings', () => {
+    renderDetail({ ...BASE, genre: 'rock' })
+    expect(screen.getByRole('link', { name: /España/ })).toHaveAttribute('href', '/pais/espana')
+    expect(screen.getByRole('link', { name: 'Rock' })).toHaveAttribute('href', '/genero/rock')
+  })
+
+  it('has no country link without country', () => {
+    renderDetail({ ...BASE, countryCode: null })
+    expect(document.querySelector('a[href^="/pais/"]')).toBeNull()
+  })
+
+  it('embeds the JSON-LD script', () => {
+    const { container } = renderDetail(BASE)
+    const script = container.querySelector('script[type="application/ld+json"]')
+    expect(script).not.toBeNull()
+    expect(JSON.parse(script!.textContent!)['@type']).toBe('RadioStation')
   })
 })
