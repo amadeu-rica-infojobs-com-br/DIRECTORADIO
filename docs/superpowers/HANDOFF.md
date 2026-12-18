@@ -1,19 +1,19 @@
 # Traspaso entre sesiones
 
-Última actualización: 2026-11-13. Léelo al empezar una sesión nueva y actualízalo al terminar.
+Última actualización: 2026-12-18. Léelo al empezar una sesión nueva y actualízalo al terminar.
 
 ## Dónde estamos
 
-- Hechos: planes 1, 2 y 2b (despliegue), reintentos de Radio-Browser (PR #6) y analítica con GTM y consentimiento de cookies (PR #7, [diseño](specs/2026-11-13-analitica-consentimiento-design.md)).
-- **Plan 3, rama `plan-3-buscador`:** buscador por campos (`/buscar`), 4 géneros nuevos, idioma ISO y emisoras similares, **sin IA** ([diseño](specs/2026-11-13-buscador-por-campos-design.md), [plan](plans/2026-11-13-plan-3-buscador.md)). El responsable decidió no usar servicios de IA por ahora: el buscador con IA, la voz, los embeddings y las descripciones quedan aplazados.
-- **Al desplegar el plan 3** (tarea 7, paso 4 del plan). **El orden importa:** Vercel publica cada fusión en `main` al momento, y el código nuevo consulta `language_codes` y `f_unaccent`. Si la migración llega después, la portada, `/buscar` y las fichas no cacheadas dan 500. Las migraciones son aditivas y el código actual funciona con ellas, así que se aplican primero:
-  1. **Antes de fusionar**, desde la rama `plan-3-buscador`, migrar Neon por la conexión directa: `DATABASE_URL_DIRECT` de `.env.production.local` y `npm run db:migrate` (o una máquina temporal de Fly con una imagen construida desde la rama, si la red bloquea el 5432). Crea las extensiones `pg_trgm` y `unaccent`, los 4 valores del enum y la columna `language_codes`.
-  2. Fusionar el PR. Vercel publica la web y GitHub Actions publica la imagen nueva en Fly.
-  3. `fly machine run <imagen> node dist/sync.mjs --rm --restart no --region fra --vm-memory 1024 -a directoradio-audio`, para rellenar los códigos de idioma y recalcular géneros. Hasta entonces, el desplegable de idioma sale vacío y las opciones se guardan en caché una hora: si hace falta, volver a desplegar en Vercel después de la sincronización.
-  4. `fly machine update 8d99350be19498 --image <imagen> -a directoradio-audio`, para que la tarea diaria tenga reintentos y los cambios del plan 3.
-  5. Medir en Neon con `EXPLAIN ANALYZE` una búsqueda y una consulta de similares (objetivo: menos de 300 ms).
-- **Pendientes del responsable** (analítica, PR #7): elegir en GTM entre Consent Mode básico o avanzado, y completar el apartado "Responsable" de la política de cookies cuando exista el aviso legal.
-- Después: plan 4 (valoraciones y textos legales) y plan 5 (páginas de género y país, sitemap, schema.org).
+- Hechos: planes 1, 2 y 2b (despliegue), reintentos de Radio-Browser (PR #6), analítica con GTM y consentimiento de cookies (PR #7, [diseño](specs/2026-11-13-analitica-consentimiento-design.md)), plan 3 (buscador por campos, sin IA) y plan 4 (valoraciones y textos legales; apagadas hasta completar «Activar las valoraciones»). El buscador con IA, la voz, los embeddings y las descripciones siguen aplazados.
+- **Plan 5, rama `plan-5-seo`** (esta rama): páginas de género y país (`/genero/…`, `/pais/…`, `/pais/…/…`), índices `/generos` y `/paises`, sitemap (`/sitemap.xml`), `robots.txt` y fichas con datos estructurados `RadioStation`, Open Graph e indexación selectiva ([diseño](specs/2026-12-18-plan-5-seo-design.md), [plan](plans/2026-12-18-plan-5-seo.md)). Sin migraciones: todo se calcula al vuelo, con recuentos y sitemap en caché de 5 horas.
+- **Umbral de indexación medido, no provisional:** `INDEX_MIN_POPULARITY = 50` (`src/catalog/constants.ts`) se fijó con datos reales de Neon en la Task 1.
+- **Medición en Neon (Task 7, `EXPLAIN ANALYZE`, conexión directa):** recuentos por país y género ~29 ms, fichas indexables para el sitemap ~17 ms, `rankStations` con `{ country: 'ES', genre: 'rock' }` ~39 ms (objetivo: 300 ms; el `statement_timeout` es de 5 s).
+- **Nota de build:** `/generos` y `/paises` se prerrenderizan en el build y leen la base de datos. Si Neon está caído durante `next build`, el despliegue falla. Después, las páginas se regeneran cada 5 minutos (`revalidate = 300`) y los recuentos que leen se refrescan cada 5 horas.
+- **Tras fusionar el plan 5:**
+  1. Comprobar `https://directoradio.com/sitemap.xml` y `robots.txt` en producción.
+  2. Enviar el sitemap en Google Search Console.
+  3. Actualizar la máquina `daily-job` si sigue con una imagen anterior al PR #18: `fly machine update 8d99350be19498 --image <imagen> -a directoradio-audio`.
+- **Pendientes del responsable:** elegir en GTM entre Consent Mode básico o avanzado; completar el apartado «Responsable» de la política de cookies si falta; revisión legal y variables de Vercel para activar las valoraciones (ver abajo).
 - Forma de trabajar: skills de **superpowers** (brainstorming → writing-plans → executing-plans), con diseños en `docs/superpowers/specs/` y planes en `docs/superpowers/plans/`. Registro de avance en `.superpowers/sdd/<plan>/progress.md` (no está en git).
 
 ## Preparar la máquina nueva
