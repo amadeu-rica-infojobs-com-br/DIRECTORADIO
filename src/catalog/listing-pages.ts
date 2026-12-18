@@ -46,7 +46,7 @@ export function listingTitle(country?: string, genre?: Genre): string {
 export function listingSentence(count: number, country?: string, genre?: Genre): string {
   const parts: string[] = []
   if (genre) parts.push(t(`listing.of.${genre}` as const))
-  if (country) parts.push(`de ${countryName(country)}`)
+  if (country) parts.push(t('listing.ofCountry', { country: countryName(country) }))
   return tn('listing.sentence', count, { what: parts.join(' ') })
 }
 

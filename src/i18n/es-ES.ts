@@ -63,6 +63,7 @@ export const messages = {
   'search.titleCountry': 'de {name}',
   'search.titleLanguage': 'en {name}',
   'search.titleGenre': 'del género {name}',
+  'listing.ofCountry': 'de {country}',
   'listing.metaTitle': '{title} · DirectoRadio',
   'listing.titleCountry': 'Emisoras de radio de {country}',
   'listing.inCountry': '{title} de {country}',
