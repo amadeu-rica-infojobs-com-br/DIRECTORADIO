@@ -67,6 +67,18 @@ describe('country slugs', () => {
     expect(resolveCountryParam('es')).toEqual({ code: 'ES', canonical: false })
     expect(resolveCountryParam('ES')).toEqual({ code: 'ES', canonical: false })
     expect(resolveCountryParam('narnia')).toBeNull()
+    expect(resolveCountryParam('uk')).toEqual({ code: 'GB', canonical: false })
+    expect(resolveCountryParam('zz')).toBeNull()
     expect(resolveCountryParam('%E0%A4%A')).toBeNull()
+  })
+
+  it('never resolves to a code without a slug', () => {
+    const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    for (const a of L) {
+      for (const b of L) {
+        const r = resolveCountryParam(a + b)
+        if (r) expect(countrySlug(r.code)).not.toBe('')
+      }
+    }
   })
 })

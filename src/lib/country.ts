@@ -46,7 +46,8 @@ function slugMap(): Map<string, string> {
     for (const b of LETTERS) {
       const code = a + b
       const slug = countrySlug(code)
-      if (slug) map.set(slug, code)
+      // First code wins, so a new collision is deterministic (the test flags it).
+      if (slug && !map.has(slug)) map.set(slug, code)
     }
   }
   slugToCode = map
@@ -73,8 +74,10 @@ export function resolveCountryParam(
   const normalized = countryCodeFromSlug(slugify(decoded))
   if (normalized) return { code: normalized, canonical: false }
 
-  if (/^[a-zA-Z]{2}$/.test(param) && countryName(param)) {
-    return { code: param.toUpperCase(), canonical: false }
+  if (/^[a-zA-Z]{2}$/.test(param)) {
+    // Go through the name so deprecated codes (UK) land on the canonical one (GB).
+    const byName = countryCodeFromSlug(slugify(countryName(param)))
+    if (byName) return { code: byName, canonical: false }
   }
   return null
 }
